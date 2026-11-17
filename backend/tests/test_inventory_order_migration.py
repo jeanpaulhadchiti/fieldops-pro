@@ -170,6 +170,10 @@ class InventoryOrderMigration(unittest.TestCase):
         from app.models import Base, InventoryMovement
         self.assertIn("uq_inventory_movements_item_sequence", {c.name for c in InventoryMovement.__table__.constraints})
         self.assertIn("ck_inventory_movements_sequence_positive", {c.name for c in InventoryMovement.__table__.constraints})
+        # The constraints above are verified at their historical revision.
+        # Current model parity must compare against the current schema head,
+        # which may also contain later modules such as Budget Management.
+        self.migrate("upgrade", "head")
         with self.engine.connect() as connection:
             context = MigrationContext.configure(connection, opts={
                 "compare_type": True, "compare_server_default": True,

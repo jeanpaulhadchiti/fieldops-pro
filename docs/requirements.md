@@ -102,3 +102,47 @@ Phase 6: Testing, security, and deployment
 Phase 7: Optional advanced features
 
 Status: Draft — To be refined with user feedback.
+
+## Day 12 — Financial access and accounting contract
+
+Financial records are restricted independently of ordinary workspace visibility.
+Only active canonical memberships grant access; role spelling is case-sensitive.
+
+| Role | Budgets, records, totals, audit history | Create/edit/archive budgets; record/edit/void income and expenses |
+| --- | --- | --- |
+| Owner | Read | Yes |
+| Treasurer | Read | Yes |
+| Admin | Read | No |
+| Logistics | No | No |
+| Member | No | No |
+| Viewer | No | No |
+| Inactive member / outsider | No | No |
+
+Admin financial visibility supports event oversight; management of money remains
+with Owner and Treasurer. Viewer is not a blanket grant to confidential data.
+Existing Owner/Admin membership administration remains unchanged: those roles
+can assign Treasurer, so this is not separation of duties against an adversarial
+organization administrator. Stronger approval workflows are outside this milestone.
+
+Each budget is a disjoint spending envelope for either one event or general
+organization activity. A general budget is not a parent total for event budgets.
+Each income/expense belongs to exactly one budget and inherits its organization,
+event and currency. Multiple budgets may cover an event without duplicating any
+record. Event/currency and record budget/type are immutable after creation.
+
+- Planned amount is a spending allowance; income is recorded separately.
+- Spent is posted expenses; remaining is planned minus spent (negative means
+  overspent); net cash is posted income minus posted expenses.
+- Currency totals include active and archived budgets, excluding void records.
+  USD, EUR, GBP and LBP are supported with at most two decimal places. There is
+  no exchange-rate conversion or combined cross-currency total.
+- API amounts must be ordinary decimal strings. No floating-point values,
+  exponent notation, nonfinite values, negative amounts, or precision beyond two
+  places are accepted. Planned amounts may be zero; records must be positive.
+- Budget and record modifications require an optimistic version, operation UUID
+  and reason. Successful retries return their original result. Reusing an
+  operation UUID for another request or actor conflicts.
+- Archive/restore and void replace destructive deletion. Before/after snapshots,
+  actor, timestamp and reason are retained; audit history is append-only.
+- Archived organizations reject financial writes. Unauthorized direct API calls
+  are denied even if navigation controls are bypassed.

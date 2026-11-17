@@ -7,6 +7,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     CheckConstraint,
+    UniqueConstraint,
     func,
 )
 from sqlalchemy.dialects.postgresql import UUID
@@ -19,6 +20,7 @@ class Event(Base):
     __tablename__ = "events"
 
     __table_args__ = (
+        UniqueConstraint("organization_id", "id", name="uq_events_organization_id"),
         CheckConstraint(
             "end_at > start_at",
             name="ck_events_date_order"

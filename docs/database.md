@@ -155,3 +155,30 @@ erDiagram
 - Audit logs
 - AI integrations
 ```
+
+## Day 12 implemented financial schema
+
+The initial EXPENSES sketch above is implemented as a unified financial-entry
+table, so income and expense share validation, tenant boundaries and history.
+Financial models are registered with the existing SQLAlchemy metadata and added
+by a new Alembic revision after the Day 11 inventory revisions.
+
+- `finance_budgets`: organization, optional event, name, immutable currency,
+  planned `NUMERIC(14,2)`, archived state, optimistic version and actor/timestamps.
+- `finance_entries`: owning budget/organization/event, immutable income/expense
+  kind and currency, category, description, positive `NUMERIC(14,2)` amount,
+  record date, posted/void status, optimistic version and actor/timestamps.
+- `finance_audit`: append-only before/after JSON snapshots, budget/entry,
+  organization, action, actor, reason and time.
+- `finance_operations`: organization-scoped operation UUID, actor, request
+  fingerprint and original response for transactional retry safety.
+
+The upper bound per stored amount is `999999999999.99`. PostgreSQL Decimal sums
+are not restricted to the per-record limit. Reads group totals by currency;
+void entries do not contribute, and archiving never changes historical totals.
+Organization-level budgets are independent envelopes, not event rollups.
+Foreign keys and tenant consistency checks preserve event/budget associations.
+Financial writes lock the organization before updating budgets/records and
+persist the audit and operation receipt in the same transaction. There are no
+financial DELETE API routes. Schema migrations are tested on disposable
+PostgreSQL; development data is not migrated as part of Day 12 verification.
