@@ -31,6 +31,7 @@ from app.routers.onboarding import router as onboarding_router
 from app.routers.archive import router as archive_router
 from app.routers.notifications import router as notifications_router
 from app.routers.finance import router as finance_router
+from app.routers.analytics import router as analytics_router
 
 # Inventory Management Routers - Day 10
 from app.routers.inventory_categories import (
@@ -115,6 +116,7 @@ app.include_router(notifications_router)
 # Finance owns its organization lock and rechecks financial authorization after
 # acquiring it, before replaying receipts or writing any ledger records.
 app.include_router(finance_router)
+app.include_router(analytics_router)
 
 
 # =====================================================

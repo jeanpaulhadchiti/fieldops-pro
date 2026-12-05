@@ -4,9 +4,9 @@
 
 **Status:** Actively developed · **Source:** [Backend](backend/) · [Frontend](frontend/) · [Architecture](docs/architecture.md)
 
-FieldOps Pro is a portfolio project built for the everyday coordination challenges of scout groups, sports clubs, NGOs, and event teams. It replaces scattered spreadsheets and message threads with a single organization-aware application for events, participants, and task ownership.
+FieldOps Pro is a portfolio project built for scout groups, sports clubs, NGOs, and event teams. It brings schedules, attendance, task ownership, equipment stock, and budgets into one organization-scoped workspace.
 
-> **Project maturity:** The public repository contains working event, participant, task, onboarding, and organization-management flows. Inventory, budgeting, offline sync, and analytics remain on the roadmap; they are **not** presented here as delivered features.
+> **Project maturity** · Inventory Management was delivered in Day 11, Budget Management in Day 12, and the operations dashboard in Day 13. Offline synchronization remains planned.
 
 ## What the application does today
 
@@ -18,6 +18,9 @@ FieldOps Pro is a portfolio project built for the everyday coordination challeng
 | Events | Event creation, searchable lists, detail pages, lifecycle status changes, and protected management actions |
 | Participants | Organization directories, participant profiles, event registrations, attendance check-in, and cancellation flows |
 | Tasks | Event-linked tasks, priorities and due dates, assignee management, and permission-aware status updates |
+| Inventory | Equipment, categories, storage locations, stock thresholds, and auditable quantity movements |
+| Budget management | Event and organization budgets, income, expenses, per-currency totals, and audit history with financial permissions |
+| Operations dashboard | Organization KPIs, event and attendance analytics, task progress, inventory warnings, and a role-gated financial summary |
 | Bulk operations | Multi-participant registration and CSV/XLSX import with preview, validation, duplicate checks, and atomic application |
 | Quality and isolation | Frontend regression tests, backend integration tests, tenant-boundary checks, and documented migration/QA work |
 
@@ -112,13 +115,12 @@ The backend also has integration tests in [backend/tests](backend/tests/). Some 
 - [x] Authentication, organization access, events, and member roles
 - [x] Participants, registrations, attendance, tasks, and assignments
 - [x] Join requests, notifications, safe organization archiving, and bulk imports
-- [ ] Inventory and equipment movements
-- [ ] Budgeting and expense tracking
-- [ ] Analytics and reporting
+- [x] Inventory and equipment movements
+- [x] Budgeting and expense tracking
+- [x] Organization operations dashboard
+- [ ] Downloadable reports and historical trends
 - [ ] Offline-first workflows and synchronization
 - [ ] Repeatable clean-machine setup, CI, screenshots, and public deployment
-
-**Roadmap items represent planned work, not released capabilities.** Public documentation will be updated as each milestone is completed and pushed.
 
 ## Documentation
 
@@ -128,6 +130,9 @@ The backend also has integration tests in [backend/tests](backend/tests/). Some 
 - [Frontend functionality and API behavior](docs/day-9-frontend.md)
 - [Secure organization onboarding](docs/day-9.5-onboarding.md)
 - [QA improvements, notifications, and organization archiving](docs/day-9.5-qa-improvements.md)
+- [Day 11 Inventory Management](docs/day-11-inventory-final-report.md)
+- [Day 12 Budget Management](docs/day-12-budget-final-report.md)
+- [Day 13 operations dashboard](docs/day-13-analytics-final-report.md)
 
 ## Author
 

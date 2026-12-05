@@ -146,3 +146,20 @@ record. Event/currency and record budget/type are immutable after creation.
   actor, timestamp and reason are retained; audit history is append-only.
 - Archived organizations reject financial writes. Unauthorized direct API calls
   are denied even if navigation controls are bypassed.
+
+## Day 13 — Organization analytics
+
+- Active organization members can view live organization-wide event, participation,
+  task, and inventory statistics and navigate to the underlying modules.
+- Upcoming events are scheduled planned or active events with a start at or
+  after the current cutoff. Operational counts exclude archived and cancelled
+  events. The status breakdown includes visible cancelled events.
+- Attendance rates use active registrations in completed events that have started
+  or in events with recorded check-ins. The dashboard shows the eligible
+  registration count and marks the rate unavailable when that count is zero.
+- Tasks use the operational event scope. A past due date on an unfinished task
+  marks it overdue. Inventory counts use active items and the strict threshold
+  `current_quantity < minimum_quantity`. Zero stock is tracked independently.
+- Dashboard financial reads follow the Day 12 access and accounting contract.
+  General analytics contain only operational fields. Organization and session
+  changes cancel reads and prevent results from appearing in the wrong workspace.

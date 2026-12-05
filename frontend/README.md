@@ -2,7 +2,7 @@
 
 React 19, TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, React Hook Form, Zod, and Lucide.
 
-Day 9.5 QA improvements are implemented and verified. See [the QA handover report](../docs/day-9.5-qa-improvements.md) for migrations, endpoints, the exact file inventory, security checks, and test results.
+See the [Day 13 dashboard report](../docs/day-13-analytics-final-report.md) for analytics definitions, API contracts, verification, and manual QA. The [Day 9.5 handover report](../docs/day-9.5-qa-improvements.md) covers organization setup, notifications, and archiving.
 
 New signups require 10–128 characters, an uppercase A–Z letter, and a special character; historical passwords still work at login. Selecting Other requires a custom organization type. Organization forms use a bundled searchable ISO country selector. The notification bell polls for Owner join-request notifications every 30 seconds. Organization settings provide confirmed, reversible Owner-only archiving and restoration; archived workspaces preserve their data and reject new operational writes.
 
@@ -41,13 +41,15 @@ The default API base is `/backend`. Vite forwards `/backend/*` to `http://127.0.
 - `/login`: sign in, validation, expired-session notice, and safe return navigation.
 - `/signup`: public account creation using the existing API, password confirmation, and organization onboarding.
 - `/onboarding`: create a distinct workspace, discover eligible organizations, request access, and check personal request status.
-- `/dashboard`: selected organization, current membership role, a six-event schedule preview, and `/health` service status.
+- `/dashboard`: organization KPIs, event schedule, registration and attendance rates, task progress, overdue tasks, inventory warnings, role-gated currency totals, current role, and service status.
 - `/events`: scoped event list with search, status filtering, pagination, and loading/empty/error handling.
 - `/events/new`: validated event creation for active Owners and Admins.
 - `/events/:eventId`: verified event details, status controls, registrations, attendance, tasks, and assignments.
 - `/participants`: searchable organization directory and Owner/Admin participant creation.
 - `/participants/:participantId`: participant profile and registration information for one explicitly selected event.
 - `/tasks`: event-selected task workspace with create/edit, search/filtering, status, and assignments.
+- `/inventory`: equipment stock, movement history, categories, and storage locations.
+- `/budgets`: budgets, income and expenses, currency totals, and audit history. Owners and Treasurers can manage financial records. Admins have read access.
 - `/settings/members`: Owner/Admin join-request review, direct existing-account membership administration, and organization discovery/profile settings.
 
 Application routes require a verified `/auth/me` profile. Organizations come from active memberships returned by the API. The current role is resolved from `/organizations/{id}/members`; the backend remains responsible for authorization on every request.
@@ -74,6 +76,8 @@ The frontend uses the existing JWT bearer security design:
 | List/create event tasks | `GET /api/v1/tasks?event_id=...`; `POST /api/v1/tasks` |
 | Edit task / change status | `PATCH /api/v1/tasks/{id}`; `PATCH /api/v1/tasks/{id}/status` |
 | List/create/remove assignments | `GET /api/v1/task-assignments?task_id=...`; `POST /api/v1/task-assignments`; `DELETE /api/v1/task-assignments/{id}` |
+| Read the operations overview | `GET /api/v1/analytics/overview?organization_id=...` |
+| Read currency totals | `GET /api/v1/finance/summary?organization_id=...` |
 | Check service | `GET /health` |
 
 Requests send `Authorization: Bearer <token>` and omit cookies. Tokens live in memory and tab-scoped `sessionStorage`, survive reloads until expiry, and are removed on logout or a current-session HTTP 401. Storage-disabled browsers use an in-memory session. Browser storage is accessible to JavaScript; preventing XSS remains essential.
@@ -81,6 +85,10 @@ Requests send `Authorization: Bearer <token>` and omit cookies. Tokens live in m
 JWT expiry comes from the backend token's `exp` claim. Client decoding schedules sign-out; `/auth/me` and server-side JWT verification establish trust. There is no refresh-token or server logout endpoint. Signing out clears the current tab's token and query cache; it does not revoke an already issued token at the server or sign out other tabs. Expired sessions require a new sign-in.
 
 Organization selection is saved per user in the tab and rechecked against the API. Query keys contain organization scope. Session changes cancel pending queries and clear caches; organization switching cancels scoped resource queries. The shared mutation guard blocks duplicate dispatch and discards callbacks belonging to an old organization/session.
+
+The dashboard overview revalidates on entry and window focus. The finance panel
+shares the same scoped summary cache as Budget Management. Member, Viewer, and
+Logistics sessions skip the finance summary request.
 
 ## Validation
 
@@ -90,7 +98,7 @@ npm run lint
 npm test
 ```
 
-The build runs strict TypeScript checking and produces `dist/`, with pages loaded lazily. `npm test` runs 90 regression tests: 18 Day 8, 28 Day 9, 14 bulk registration, 10 participant import, 11 onboarding, and 9 organization administration tests. These exercise production validation, policies, session behavior, API contracts, and query isolation with browser/network boundaries isolated; separate real-service tests cover PostgreSQL integration.
+The build runs strict TypeScript checking and produces `dist/`, with pages loaded lazily. `npm test` covers validation, policies, API contracts, session behavior, query isolation, and analytics calculations. The isolated PostgreSQL and Chrome dashboard checks use `test_analytics_integration.py` and `npm run test:browser:analytics`. See the Day 13 report for the disposable setup, exact commands, and run results.
 
 The [bulk registration and CSV/XLSX import report](../docs/bulk-participant-registration.md) documents the searchable multi-select, atomic APIs, upload/preview/confirmation workflow, import dependency installation, additive migration, exact changed files, and validation results.
 

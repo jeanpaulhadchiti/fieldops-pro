@@ -72,16 +72,15 @@ Completed:
 - Frontend-to-backend communication
 - Backend-to-database connection
 - Health check endpoints
+- Authentication, organization membership, and role-based access
+- Events, participants, attendance, tasks, and equipment inventory
+- Budget management and the operations dashboard
 
 ## 7. Planned Components
 
-- Authentication and authorization
-- Event and inventory services
-- Budget and financial services
 - Offline storage using IndexedDB
 - Offline synchronization API
-- CSV/Excel processing using Pandas
-- Automated testing
+- Historical reporting and exports
 - CI/CD using GitHub Actions
 - Cloud deployment
 
@@ -93,7 +92,6 @@ Completed:
 - Secure database access
 - Reliable database transactions
 - Maintainable and testable code
-```
 
 ## Day 12 financial module
 
@@ -120,3 +118,19 @@ reads and suppress stale mutation feedback. Financial values remain strings
 through the API and UI; no floating-point calculations or currency conversion
 are performed. Summary labels distinguish spending allowance, remaining budget
 and net cash. A failed save preserves its operation key for an unchanged retry.
+
+## Day 13 operations dashboard
+
+`GET /api/v1/analytics/overview` requires an authenticated active organization
+membership. The analytics service scopes aggregates and previews to the selected
+organization and uses a shared UTC cutoff for schedule, attendance, and overdue
+calculations. SQL performs filtered counts and per-event registration grouping.
+The three sorted previews return up to six records each. The overview is read-only
+and has no new schema or migration.
+
+React Query keys include organization ID and session generation. Workspace
+switches cancel overview and financial reads. Session replacement cancels
+requests and clears caches. The membership gate controls access to the workspace,
+and only Owner, Treasurer, and Admin mount the dashboard financial panel. It
+shares the Budget Management summary query and the existing finance API checks.
+See the [Day 13 report](day-13-analytics-final-report.md) for counting rules and API fields.

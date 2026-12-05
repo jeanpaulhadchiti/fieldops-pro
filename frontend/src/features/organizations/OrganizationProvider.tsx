@@ -33,9 +33,11 @@ export function OrganizationProvider({ children }: { children: ReactNode }) {
   function selectOrganization(id: string) {
     const currentOrganizations = queryClient.getQueryData<Organization[]>(['organizations', user!.id]) ?? organizations
     if (!currentOrganizations.some(org => org.id === id)) return
-    // Queries use organization-specific keys, and old requests are aborted on a switch.
-    const scopedQueries = new Set(['inventory', 'finance', 'events', 'organization-members', 'participants', 'registrations', 'tasks', 'task-assignments', 'organization-settings', 'organization-join-requests'])
-    void queryClient.cancelQueries({ predicate: query => scopedQueries.has(String(query.queryKey[0])) })
+    if (id !== organization?.id) {
+      // Re-selecting the current organization must not abort its active reads.
+      const scopedQueries = new Set(['analytics', 'inventory', 'finance', 'events', 'organization-members', 'participants', 'registrations', 'tasks', 'task-assignments', 'organization-settings', 'organization-join-requests'])
+      void queryClient.cancelQueries({ predicate: query => scopedQueries.has(String(query.queryKey[0])) })
+    }
     setSelectedId(id)
     selectionGeneration.current += 1
     try { sessionStorage.setItem(storageKey, id) } catch { /* In-memory selection still works. */ }
