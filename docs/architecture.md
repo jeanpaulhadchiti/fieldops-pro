@@ -134,3 +134,18 @@ requests and clears caches. The membership gate controls access to the workspace
 and only Owner, Treasurer, and Admin mount the dashboard financial panel. It
 shares the Budget Management summary query and the existing finance API checks.
 See the [Day 13 report](day-13-analytics-final-report.md) for counting rules and API fields.
+
+## Workspace presentation
+
+The React shell groups navigation by workspace, resources, and management.
+Navigation and dashboard panels continue to consume the existing membership
+and finance policies. Active organization, account identity, and query ownership
+stay in the existing providers. Local appearance preferences contain only the
+theme choice and desktop sidebar state.
+
+Semantic Tailwind colors resolve to CSS custom properties in
+`frontend/src/index.css`. A small same-origin script applies the saved theme
+before React mounts. The appearance control subscribes to system color-scheme
+changes. Shared forms, dialogs, row states, and charts inherit the same theme.
+The spending indicator uses exact fixed-decimal strings from the finance API
+and bounds the visual fill to the track. Currency amounts remain independent.

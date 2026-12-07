@@ -35,7 +35,7 @@ export default function InventoryAssignmentFields({ prefix, register, errors, ca
         {selected && !query.data?.some(record => record.id === selected) && <option value={selected}>Current {label.toLowerCase()} (unavailable)</option>}
         {query.data?.map(record => <option key={record.id} value={record.id}>{record.name}</option>)}
       </select>
-      {query.isError && <div role="alert" className="mt-2 text-sm text-rose-700"><p>Unable to load {label.toLowerCase()} options. {getErrorMessage(query.error)}</p><Button variant="secondary" className="mt-2" onClick={() => void query.refetch()}>Retry {label.toLowerCase()} options</Button></div>}
+      {query.isError && <div role="alert" className="mt-2 text-sm text-danger"><p>Unable to load {label.toLowerCase()} options. {getErrorMessage(query.error)}</p><Button variant="secondary" className="mt-2" onClick={() => void query.refetch()}>Retry {label.toLowerCase()} options</Button></div>}
     </Field>
   })}</>
 }

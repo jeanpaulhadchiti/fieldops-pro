@@ -1,5 +1,8 @@
+import { ThemeSelect } from '../ui/ThemeSelect'
+import { Brand } from '../ui/Brand'
+import { AccountMenu } from './AccountMenu'
 import { useEffect, useRef, useState } from 'react'
-import { Building2, CalendarDays, ChevronDown, CircleDollarSign, ClipboardList, Compass, LayoutDashboard, LogOut, Menu, Settings, Package, ShieldCheck, Users, X } from 'lucide-react'
+import { Building2, CalendarDays, ChevronDown, CircleDollarSign, ClipboardList, PanelLeftClose, PanelLeftOpen, ChevronRight, LayoutDashboard, Menu, Settings, Package, Users, X } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../features/auth/useAuth'
 import { useOrganization } from '../../features/organizations/useOrganization'
@@ -7,10 +10,17 @@ import NotificationBell from '../../features/notifications/NotificationBell'
 import { canReadFinance } from '../../features/budgets/policy'
 
 export default function AppLayout() {
-  const { user, logout } = useAuth()
+  const { user } = useAuth()
   const { organizations, organization, membership, selectOrganization, canManageEvents } = useOrganization()
   const location = useLocation()
   const navigate = useNavigate()
+  const [collapsed, setCollapsed] = useState(() => {
+    try { return localStorage.getItem('fieldops.sidebar') === 'collapsed' } catch { return false }
+  })
+  function toggleSidebar() {
+    setCollapsed(!collapsed)
+    try { localStorage.setItem('fieldops.sidebar', collapsed ? 'expanded' : 'collapsed') } catch { /* keep this tab's choice */ }
+  }
   const [menuOpen, setMenuOpen] = useState(false)
   const menuTrigger = useRef<HTMLButtonElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
@@ -53,47 +63,69 @@ export default function AppLayout() {
     }
   }, [menuOpen])
 
-  const navigation = <nav aria-label="Main navigation" className="space-y-1.5">
-    {[
+
+  const groups = [
+    { name: 'Workspace', links: [
       { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
       { to: '/events', label: 'Events', icon: CalendarDays },
       { to: '/participants', label: 'Participants', icon: Users },
       { to: '/tasks', label: 'Tasks', icon: ClipboardList },
+    ] },
+    { name: 'Resources', links: [
       { to: '/inventory', label: 'Inventory', icon: Package },
       ...(canReadFinance(membership?.role, membership?.status ?? '') ? [{ to: '/budgets', label: 'Budgets', icon: CircleDollarSign }] : []),
+    ] },
+    { name: 'Management', links: [
       ...(canManageEvents || ['Owner', 'Admin'].includes(membership?.role ?? '') ? [{ to: '/settings/members', label: 'Settings', icon: Settings }] : []),
-    ].map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} onClick={closeMenu} className={({ isActive }) => `group flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-medium transition-colors ${isActive ? 'bg-teal-400/15 text-teal-300 ring-1 ring-inset ring-teal-400/15' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}>
-      <Icon className="size-[19px]" aria-hidden="true" />{label}
-    </NavLink>)}
-  </nav>
+      { to: '/onboarding', label: 'Manage organizations', icon: Building2 },
+    ] },
+  ]
+  const current = groups.flatMap(group => group.links).find(link => location.pathname.startsWith(link.to))?.label ?? 'Workspace'
+  function navigation(compact: boolean) {
+    return <nav aria-label="Main navigation" className={compact ? 'rail-nav compact' : 'rail-nav'}>
+      {groups.map(group => <section key={group.name} aria-label={group.name}>
+        {!compact && <h2>{group.name}</h2>}
+        {group.links.map(({ to, label, icon: Icon }) => <NavLink key={to} to={to} aria-label={label} title={compact ? label : undefined} onClick={closeMenu}>
+          <Icon size={17} aria-hidden="true" />{!compact && label}
+        </NavLink>)}
+      </section>)}
+    </nav>
+  }
+  const brand = (compact: boolean) => <NavLink to="/dashboard" onClick={closeMenu} aria-label="FieldOps Pro home"><Brand compact={compact} /></NavLink>
 
-  const brand = <NavLink to="/dashboard" onClick={closeMenu} className="flex items-center gap-3" aria-label="FieldOps Pro home">
-    <div className="flex size-10 items-center justify-center rounded-xl bg-teal-400 text-slate-950"><Compass className="size-6" aria-hidden="true" /></div>
-    <div><span className="block text-lg font-bold tracking-tight text-white">FieldOps<span className="ml-1 text-teal-300">Pro</span></span><span className="block text-[10px] font-medium tracking-[0.18em] text-slate-500 uppercase">Operations workspace</span></div>
-  </NavLink>
-
-  const account = <div className="border-t border-white/10 pt-5">
-    <NavLink to="/onboarding" onClick={closeMenu} className={({ isActive }) => `mb-4 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm ${isActive ? 'bg-teal-400/15 text-teal-300' : 'text-slate-400 hover:bg-white/5 hover:text-white'}`}><Building2 className="size-4 shrink-0" aria-hidden="true" />Manage organizations</NavLink>
-    <div className="mb-4 flex items-center gap-3 px-1"><div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-slate-700 text-sm font-semibold text-white" aria-hidden="true">{user?.name?.trim().slice(0, 2).toUpperCase() || 'FO'}</div><div className="min-w-0"><p className="truncate text-sm font-semibold text-slate-100">{user?.name}</p><p className="truncate text-xs text-slate-400">{user?.email}</p></div></div>
-    <button type="button" onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-slate-400 hover:bg-white/5 hover:text-white"><LogOut className="size-4" aria-hidden="true" />Sign out</button>
-  </div>
-
-  return <div className="min-h-svh">
-    <a href="#main-content" inert={menuOpen} className="fixed top-3 left-3 z-70 -translate-y-24 rounded-lg bg-teal-700 px-4 py-3 font-semibold text-white focus:translate-y-0">Skip to content</a>
-    <aside inert={menuOpen} className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col overflow-y-auto bg-[#101f2c] px-5 py-7 lg:flex">
-      {brand}<p className="mt-12 mb-4 px-3 text-[10px] font-semibold tracking-[0.18em] text-slate-500 uppercase">Workspace</p>{navigation}
-      <div className="mt-auto pt-8"><div className="mb-6 rounded-xl border border-white/8 bg-white/3 p-4"><ShieldCheck className="mb-2 size-5 text-teal-400" aria-hidden="true" /><p className="text-xs font-semibold text-slate-200">Your team. In sync.</p><p className="mt-1 text-xs leading-5 text-slate-500">One place to plan your next operation.</p></div>{account}</div>
+  return <div className={collapsed ? 'shell is-collapsed' : 'shell'}>
+    <a href="#main-content" inert={menuOpen} className="skip-link">Skip to content</a>
+    <aside inert={menuOpen} className="desktop-rail">
+      {brand(collapsed)}{navigation(collapsed)}
+      <button className="collapse-trigger" onClick={toggleSidebar} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+        {collapsed ? <PanelLeftOpen size={17} /> : <><PanelLeftClose size={17} />Collapse sidebar</>}
+      </button>
     </aside>
-    {menuOpen && <div className="fixed inset-0 z-50 lg:hidden"><div className="absolute inset-0 bg-slate-950/50" onClick={closeMenu} aria-hidden="true" /><div ref={mobilePanel} role="dialog" aria-modal="true" aria-label="Navigation menu" className="relative flex h-full w-[min(20rem,90vw)] flex-col overflow-y-auto bg-[#101f2c] p-5"><div className="mb-8 flex items-center justify-between gap-2">{brand}<button ref={closeButton} onClick={closeMenu} aria-label="Close navigation" className="rounded-lg p-2 text-slate-300 hover:bg-white/10"><X className="size-5" /></button></div>{navigation}<div className="mt-auto">{account}</div></div></div>}
-    <div inert={menuOpen} className="lg:pl-64">
-      <header className="flex min-h-21 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-4 sm:px-8">
-        <div className="flex min-w-0 items-center gap-3"><button ref={menuTrigger} onClick={() => setMenuOpen(true)} aria-label="Open navigation" aria-expanded={menuOpen} className="rounded-xl p-2 text-slate-600 hover:bg-slate-100 lg:hidden"><Menu className="size-5" /></button><div className="min-w-0"><p className="hidden text-[10px] font-bold tracking-widest text-slate-400 uppercase sm:block">Organization</p><div className="relative mt-0.5"><label className="sr-only" htmlFor="workspace-organization">Select organization</label><select id="workspace-organization" disabled={!organizations.length} value={organization?.id || ''} onChange={event => { selectOrganization(event.target.value); if (location.pathname.startsWith('/events/')) navigate('/events'); else if (location.pathname.startsWith('/participants/')) navigate('/participants'); else if (location.pathname === '/settings/members') navigate('/settings/members') }} className="max-w-[35vw] appearance-none truncate rounded-md bg-transparent py-1 pr-6 text-sm font-semibold text-slate-800 sm:max-w-80">
-          {!organizations.length && <option value="">No organizations</option>}{organizations.map(org => <option key={org.id} value={org.id}>{org.name}{org.archived_at ? ' (Archived)' : ''}</option>)}
-        </select><ChevronDown className="pointer-events-none absolute top-2 right-0 size-4 text-slate-400" aria-hidden="true" /></div></div></div>
-        <div className="flex shrink-0 items-center gap-3">{user && <NotificationBell key={user.id} userId={user.id} />}<span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600">{membership?.role || 'Workspace'}</span><div className="hidden h-7 w-px bg-slate-200 sm:block" /><span className="hidden text-xs text-slate-500 sm:block">FieldOps Pro</span></div>
+    {menuOpen && <div className="drawer-layer">
+      <div className="drawer-backdrop" aria-hidden="true" onClick={closeMenu} />
+      <div ref={mobilePanel} role="dialog" aria-label="Navigation menu" aria-modal="true" className="drawer">
+        <div className="flex items-center justify-between">{brand(false)}<button ref={closeButton} onClick={closeMenu} className="icon-control" aria-label="Close navigation"><X size={18} /></button></div>
+        {navigation(false)}
+      </div>
+    </div>}
+    <div inert={menuOpen} className="shell-body">
+      <header className="workspace-bar">
+        <button ref={menuTrigger} className="mobile-trigger icon-control" onClick={() => setMenuOpen(true)} aria-label="Open navigation" aria-expanded={menuOpen}><Menu size={18} /></button>
+        <label className="workspace-choice">
+          <Building2 size={15} aria-hidden="true" /><select aria-label="Select organization" disabled={!organizations.length} value={organization?.id || ''} onChange={event => {
+            selectOrganization(event.target.value)
+            if (location.pathname.startsWith('/events/')) navigate('/events')
+            else if (location.pathname.startsWith('/participants/')) navigate('/participants')
+            else if (location.pathname === '/settings/members') navigate('/settings/members')
+          }}>
+            {!organizations.length && <option value="">No organizations</option>}
+            {organizations.map(org => <option key={org.id} value={org.id}>{org.name}{org.archived_at ? ' (Archived)' : ''}</option>)}
+          </select><ChevronDown size={13} className="pointer-events-none" aria-hidden="true" />
+        </label>
+        <div className="crumbs"><span>Workspace</span><ChevronRight size={12} /><strong>{current}</strong></div>
+        <div className="bar-actions"><ThemeSelect />{user && <NotificationBell key={user.id} userId={user.id} />}<AccountMenu key={user?.id} role={membership?.role} /></div>
       </header>
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-[1440px] p-4 outline-none sm:p-8 xl:p-10"><Outlet /></main>
-      <footer className="flex flex-wrap justify-between gap-2 px-4 pb-6 text-[11px] text-slate-400 sm:px-8 xl:px-10"><span>FieldOps Pro · Operations, organized.</span><span>Built for the teams in the field.</span></footer>
+      <main id="main-content" className="page-body" tabIndex={-1}><Outlet /></main>
     </div>
   </div>
 }

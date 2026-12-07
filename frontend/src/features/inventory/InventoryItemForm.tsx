@@ -48,11 +48,11 @@ export default function InventoryItemForm({ organizationId, item, onClose }: Pro
   const optionsReady = !categories.isPending && !categories.isError && !locations.isPending && !locations.isError
 
   return <section data-inventory-panel><Card className="p-6">
-    <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold text-slate-900 focus:outline-none">{item ? 'Edit Equipment' : 'Add Equipment'}</h2>
-    <p className="mt-1 text-sm text-slate-500">{item ? `Update the details of ${item.name}.` : 'Register new equipment or supplies. New equipment starts at zero stock; record stock through movements.'}</p>
-    {save.isSuccess && !item && <p role="status" className="mt-4 rounded-lg bg-teal-50 p-3 text-sm text-teal-700">Equipment created successfully!</p>}
-    {save.isError && <p role="alert" className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{getErrorMessage(save.error)}</p>}
-    {!canWrite && <p role="alert" className="mt-4 text-sm text-rose-700">Equipment changes require an active Owner or Admin in an active workspace.</p>}
+    <h2 ref={heading} tabIndex={-1} className="text-lg font-semibold text-ink focus:outline-none">{item ? 'Edit Equipment' : 'Add Equipment'}</h2>
+    <p className="mt-1 text-sm text-muted">{item ? `Update the details of ${item.name}.` : 'Register new equipment or supplies. New equipment starts at zero stock; record stock through movements.'}</p>
+    {save.isSuccess && !item && <p role="status" className="mt-4 rounded-lg bg-tint p-3 text-sm text-accent">Equipment created successfully!</p>}
+    {save.isError && <p role="alert" className="mt-4 rounded-lg bg-danger-soft p-3 text-sm text-danger">{getErrorMessage(save.error)}</p>}
+    {!canWrite && <p role="alert" className="mt-4 text-sm text-danger">Equipment changes require an active Owner or Admin in an active workspace.</p>}
     <form noValidate onSubmit={handleSubmit(values => { if (canWrite && optionsReady) save.mutate(values) })} className="mt-6 space-y-5">
       <fieldset disabled={save.isPending || !canWrite} className="grid gap-5 sm:grid-cols-2">
         <legend className="sr-only">{item ? 'Edit equipment details' : 'Equipment information'}</legend>
@@ -73,7 +73,7 @@ export default function InventoryItemForm({ organizationId, item, onClose }: Pro
         </Field>
         <InventoryAssignmentFields prefix={prefix} register={register} errors={errors} categories={categories} locations={locations} categoryId={item?.category_id} locationId={item?.location_id} />
       </fieldset>
-      <div className="flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-5">
+      <div className="flex flex-wrap justify-end gap-3 border-t border-line pt-5">
         {onClose && <Button variant="ghost" onClick={onClose} disabled={save.isPending}>Cancel</Button>}
         <Button type="submit" busy={save.isPending} disabled={!canWrite || !optionsReady || save.isPending}>{item ? <Save size={17} aria-hidden="true" /> : <PackagePlus size={17} aria-hidden="true" />}{save.isPending ? 'Saving…' : item ? 'Save Changes' : 'Create Equipment'}</Button>
       </div>

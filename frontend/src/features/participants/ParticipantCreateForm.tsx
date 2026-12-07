@@ -34,8 +34,8 @@ export default function ParticipantCreateForm({ onCreated, onCancel }: { onCreat
 
   if (!organization || !canManageEvents) return null
   return <form noValidate onSubmit={handleSubmit(values => create.mutate(values))} className="space-y-5">
-    <div><h2 className="text-lg font-semibold text-slate-900">Add a participant</h2><p className="mt-1 text-sm leading-6 text-slate-500">Create a participant in {organization.name}. You can register them for an event afterwards.</p></div>
-    {create.isError && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{getErrorMessage(create.error)}</p>}
+    <div><h2 className="text-lg font-semibold text-ink">Add a participant</h2><p className="mt-1 text-sm leading-6 text-muted">Create a participant in {organization.name}. You can register them for an event afterwards.</p></div>
+    {create.isError && <p role="alert" className="rounded-xl border border-danger/30 bg-danger-soft p-3 text-sm text-danger">{getErrorMessage(create.error)}</p>}
     <fieldset disabled={create.isPending} className="disabled:opacity-60"><legend className="sr-only">Participant information</legend>
       <Field label="Full name *" htmlFor="participant-full-name" error={errors.full_name?.message} hint="Required · up to 150 characters.">
         <input {...register('full_name')} id="participant-full-name" autoComplete="name" required maxLength={150} className={inputClassName} placeholder="Participant’s full name" aria-invalid={Boolean(errors.full_name)} aria-describedby={`participant-full-name-hint${errors.full_name ? ' participant-full-name-error' : ''}`} />

@@ -28,13 +28,13 @@ export default function EventStatusActions({ event }: { event: EventRecord }) {
   })
   if (!canManageEvents || !transitions[event.status]?.length) return null
 
-  return <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-slate-900">Event status</h2><p className="mt-1 text-xs leading-5 text-slate-500">Attendance is available while the event is active.</p></div><div className="flex flex-wrap gap-2">{transitions[event.status].map(({ status, label }) => <Button key={status} variant={status === 'cancelled' ? 'secondary' : 'primary'} disabled={mutation.isPending} onClick={() => {
+  return <div className="space-y-3 rounded-xl border border-line bg-surface p-4 sm:p-5">
+    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-ink">Event status</h2><p className="mt-1 text-xs leading-5 text-muted">Attendance is available while the event is active.</p></div><div className="flex flex-wrap gap-2">{transitions[event.status].map(({ status, label }) => <Button key={status} variant={status === 'cancelled' ? 'secondary' : 'primary'} disabled={mutation.isPending} onClick={() => {
       if (status !== 'active' && !window.confirm(`${label} “${event.title}”? This status change cannot be undone.`)) return
       setNotice('')
       mutation.mutate(status)
     }}>{label}</Button>)}</div></div>
-    {mutation.isError && <p role="alert" className="text-sm text-red-700">{getErrorMessage(mutation.error)}</p>}
-    {notice && <p role="status" className="text-sm text-teal-800">{notice}</p>}
+    {mutation.isError && <p role="alert" className="text-sm text-danger">{getErrorMessage(mutation.error)}</p>}
+    {notice && <p role="status" className="text-sm text-accent">{notice}</p>}
   </div>
 }

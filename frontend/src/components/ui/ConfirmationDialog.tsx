@@ -25,9 +25,9 @@ export default function ConfirmationDialog({ open, title, description, children,
     return () => { if (element?.open) element.close() }
   }, [open])
 
-  return <dialog ref={dialog} aria-labelledby={`${id}-title`} aria-describedby={description ? `${id}-description` : undefined} onCancel={event => { event.preventDefault(); if (!busy) onCancel() }} className="fixed inset-0 m-auto max-h-[90svh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl backdrop:bg-slate-950/50">
+  return <dialog ref={dialog} aria-labelledby={`${id}-title`} aria-describedby={description ? `${id}-description` : undefined} onCancel={event => { event.preventDefault(); if (!busy) onCancel() }} className="fixed inset-0 m-auto max-h-[90svh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-xl border border-line bg-surface p-6 text-ink shadow-xl backdrop:bg-black/50">
     <h2 id={`${id}-title`} className="break-words text-lg font-semibold">{title}</h2>
-    {description && <p id={`${id}-description`} className="mt-3 text-sm leading-6 text-slate-600">{description}</p>}
+    {description && <p id={`${id}-description`} className="mt-3 text-sm leading-6 text-body">{description}</p>}
     {children && <div className="mt-4">{children}</div>}
     <div className="mt-6 flex flex-wrap justify-end gap-3"><Button variant="secondary" onClick={onCancel} disabled={busy}>Go back</Button><Button variant={danger ? 'danger' : 'primary'} onClick={onConfirm} busy={busy} disabled={confirmDisabled}>{confirmLabel}</Button></div>
   </dialog>

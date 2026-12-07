@@ -12,11 +12,11 @@ export default function TasksPage() {
   const [selectedEvent, setSelectedEvent] = useState<EventRecord | null>(null)
   const scopedEvent = selectedEvent?.organization_id === organization?.id ? selectedEvent : null
 
-  return <div className="space-y-7">
-    <PageHeader eyebrow="Turn plans into action" title="Tasks" description={`Choose an event in ${organization?.name ?? 'your organization'} to manage its tasks and assignments.`} />
-    <Card className="space-y-4 p-5 sm:p-6">
+  return <div className="space-y-5">
+    <PageHeader title="Tasks" description={`Choose an event in ${organization?.name ?? 'your organization'} to manage its tasks and assignments.`} />
+    <Card className="space-y-3 p-4 sm:p-5">
       <EventPicker value={scopedEvent?.id ?? ''} onChange={setSelectedEvent} label="Choose an event" />
-      {scopedEvent && <Link to={`/events/${scopedEvent.id}#tasks`} className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-700 hover:text-teal-900">Open event details<ArrowUpRight size={15} aria-hidden="true" /></Link>}
+      {scopedEvent && <Link to={`/events/${scopedEvent.id}#tasks`} className="inline-flex items-center gap-1.5 text-sm font-medium text-accent hover:text-accent">Open event details<ArrowUpRight size={15} aria-hidden="true" /></Link>}
     </Card>
     {scopedEvent ? <EventTasks key={scopedEvent.id} event={scopedEvent} /> : <Card><EmptyState title="Choose where the work happens" description="Select an existing event above to view its tasks, create work items, and assign organization members." /></Card>}
   </div>

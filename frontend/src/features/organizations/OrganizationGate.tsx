@@ -11,7 +11,7 @@ export function OrganizationGate() {
   if (!scope.organization) return <Navigate to="/onboarding" replace />
   if (scope.organization.archived_at && location.pathname !== '/settings/members') return <>
     <PageHeader eyebrow="Archived workspace" title={scope.organization.name} description="This organization is archived. Its data and memberships are preserved, and normal workspace changes are paused." />
-    <Card className="p-6"><p className="text-sm leading-6 text-slate-600">Select another organization to continue working. The active Owner can restore this organization in settings.</p><div className="mt-4 flex flex-wrap gap-3">{['Owner', 'Admin'].includes(scope.membership?.role ?? '') && <Link to="/settings/members" className={buttonClassName('primary')}>Organization settings</Link>}<Link to="/onboarding" className={buttonClassName('secondary')}>Manage organizations</Link></div></Card>
+    <Card className="p-6"><p className="text-sm leading-6 text-body">Select another organization to continue working. The active Owner can restore this organization in settings.</p><div className="mt-4 flex flex-wrap gap-3">{['Owner', 'Admin'].includes(scope.membership?.role ?? '') && <Link to="/settings/members" className={buttonClassName('primary')}>Organization settings</Link>}<Link to="/onboarding" className={buttonClassName('secondary')}>Manage organizations</Link></div></Card>
   </>
   return <Outlet key={scope.organization.id} />
 }

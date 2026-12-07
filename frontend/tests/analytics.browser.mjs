@@ -74,7 +74,7 @@ async function signIn(target, actor) {
   await target.getByLabel('Email address', { exact: true }).fill(actor.email)
   await target.getByLabel('Password', { exact: true }).fill(actor.password)
   await target.getByRole('button', { name: 'Sign in', exact: true }).click()
-  await title(target, 'Dashboard').waitFor()
+  await title(target, 'Overview').waitFor()
 }
 
 async function assertKpis(target, values) {
@@ -139,11 +139,12 @@ const fail = route => route.fulfill({ status: 503, json: { detail: 'Temporary QA
 
 try {
   let health
-  const deadline = Date.now() + 30_000
+  const deadline = Date.now() + 120_000
   while (Date.now() < deadline) {
     try { health = await request('/health'); break } catch { await new Promise(done => setTimeout(done, 200)) }
     if (server.exitCode !== null) throw new Error('Isolated analytics API exited before startup')
   }
+  assert.ok(health, 'Isolated analytics API did not become ready within 120 seconds')
   assert.equal(health?.test_database, database.pathname.slice(1), 'Verify exact disposable database before writes')
   assert.equal(health?.database_type, 'postgresql')
 
@@ -253,6 +254,11 @@ try {
   await page.getByText('LBP 4,500,000.00', { exact: true }).first().waitFor()
   pass('exact Day 12 totals display in four distinct currencies')
 
+  if (process.env.FIELDOPS_UI_CAPTURE) {
+    const { reviewInterface } = await import('./ui-review.mjs')
+    await reviewInterface({ page, browser, base, eventId: upcoming.id, mode: process.env.FIELDOPS_UI_CAPTURE })
+  }
+
   for (const [label, width, height] of [['desktop', 1440, 1050], ['mobile', 390, 844], ['narrow', 320, 800]]) {
     await page.setViewportSize({ width, height })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, label)
@@ -326,6 +332,7 @@ try {
   const sessionDelay = await holdResponses(page, org, [overviewPath, summaryPath])
   await page.reload()
   await sessionDelay.ready()
+  await page.getByRole('button', { name: 'Account options', exact: true }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await page.getByLabel('Email address', { exact: true }).waitFor()
   const replacementRequests = observeRequests(page)

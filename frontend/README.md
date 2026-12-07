@@ -6,6 +6,17 @@ See the [Day 13 dashboard report](../docs/day-13-analytics-final-report.md) for 
 
 New signups require 10–128 characters, an uppercase A–Z letter, and a special character; historical passwords still work at login. Selecting Other requires a custom organization type. Organization forms use a bundled searchable ISO country selector. The notification bell polls for Owner join-request notifications every 30 seconds. Organization settings provide confirmed, reversible Owner-only archiving and restoration; archived workspaces preserve their data and reject new operational writes.
 
+## Interface preferences
+
+Use the appearance selector in the header or on the sign-in screen to choose
+Light, Dark, or System. System follows changes to the device setting. The desktop
+sidebar collapse button remembers its state on this browser. Open the avatar
+button for account details and sign-out. On smaller screens the navigation drawer
+supports keyboard focus containment and Escape.
+
+See the [UI redesign report](../docs/day-13.5-ui-ux-redesign-final-report.md)
+for screenshots, theme tokens, and isolated browser reproduction.
+
 ## Run locally
 
 Use the existing PostgreSQL database, root `.env`, backend virtual environment, and migrations. Do not replace secrets, seed accounts, reset volumes, or rerun migrations merely to start the frontend.

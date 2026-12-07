@@ -416,6 +416,7 @@ try {
   await latePage.getByLabel('Category Name *', { exact: true }).fill(lateName)
   await latePage.getByRole('button', { name: 'Create Category', exact: true }).click()
   await categorySaved
+  await latePage.getByRole('button', { name: 'Account options', exact: true }).click()
   await latePage.getByRole('button', { name: 'Sign out', exact: true }).click()
   await latePage.getByLabel('Email address', { exact: true }).fill(member.email)
   await latePage.getByLabel('Password', { exact: true }).fill(member.password)

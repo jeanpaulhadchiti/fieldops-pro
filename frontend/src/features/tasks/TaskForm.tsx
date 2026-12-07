@@ -44,9 +44,9 @@ export default function TaskForm({ eventId, task, onSaved, onCancel }: {
     },
   })
 
-  return <form noValidate onSubmit={handleSubmit(values => mutation.mutate(values))} className="space-y-5 rounded-xl border border-teal-100 bg-teal-50/40 p-4 sm:p-5">
-    <h3 className="font-semibold text-slate-900">{task ? 'Edit task' : 'Create task'}</h3>
-    {mutation.isError && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm leading-6 text-red-800">{getErrorMessage(mutation.error)}</p>}
+  return <form noValidate onSubmit={handleSubmit(values => mutation.mutate(values))} className="space-y-5 rounded-xl border border-accent bg-tint/40 p-4 sm:p-5">
+    <h3 className="font-semibold text-ink">{task ? 'Edit task' : 'Create task'}</h3>
+    {mutation.isError && <p role="alert" className="rounded-lg border border-danger/30 bg-danger-soft p-3 text-sm leading-6 text-danger">{getErrorMessage(mutation.error)}</p>}
     <fieldset disabled={mutation.isPending} className="space-y-5 disabled:opacity-70">
       <legend className="sr-only">Task information</legend>
       <Field htmlFor={`${fieldId}-title`} label="Task name *" error={errors.title?.message}>
@@ -66,7 +66,7 @@ export default function TaskForm({ eventId, task, onSaved, onCancel }: {
         </Field>
       </div>
     </fieldset>
-    <div className="flex flex-wrap justify-end gap-2 border-t border-teal-100 pt-4">
+    <div className="flex flex-wrap justify-end gap-2 border-t border-accent pt-4">
       <Button variant="secondary" onClick={onCancel} disabled={mutation.isPending}>Cancel</Button>
       <Button type="submit" busy={mutation.isPending}>{mutation.isPending ? 'Saving…' : task ? 'Save changes' : 'Create task'}</Button>
     </div>

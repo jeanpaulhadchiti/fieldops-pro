@@ -38,11 +38,11 @@ export default function InventoryTaxonomyForm({ organizationId, kind, record, on
   })
 
   return <section data-inventory-panel><Card className="p-6">
-    <h3 ref={heading} tabIndex={-1} className="text-lg font-semibold text-slate-900 focus:outline-none">{record ? 'Edit' : 'Create'} {label}</h3>
-    <p className="mt-1 text-sm text-slate-500">{record ? `Update ${record.name}.` : kind === 'categories' ? 'Organize your equipment into categories.' : 'Add a place to store your equipment.'}</p>
-    {save.isSuccess && !record && <p role="status" className="mt-4 rounded-lg bg-teal-50 p-3 text-sm text-teal-700">{label} created successfully!</p>}
-    {save.isError && <p role="alert" className="mt-4 rounded-lg bg-rose-50 p-3 text-sm text-rose-700">{getErrorMessage(save.error)}</p>}
-    {!canWrite && <p role="alert" className="mt-4 text-sm text-rose-700">Changes require an active Owner or Admin in an active workspace.</p>}
+    <h3 ref={heading} tabIndex={-1} className="text-lg font-semibold text-ink focus:outline-none">{record ? 'Edit' : 'Create'} {label}</h3>
+    <p className="mt-1 text-sm text-muted">{record ? `Update ${record.name}.` : kind === 'categories' ? 'Organize your equipment into categories.' : 'Add a place to store your equipment.'}</p>
+    {save.isSuccess && !record && <p role="status" className="mt-4 rounded-lg bg-tint p-3 text-sm text-accent">{label} created successfully!</p>}
+    {save.isError && <p role="alert" className="mt-4 rounded-lg bg-danger-soft p-3 text-sm text-danger">{getErrorMessage(save.error)}</p>}
+    {!canWrite && <p role="alert" className="mt-4 text-sm text-danger">Changes require an active Owner or Admin in an active workspace.</p>}
     <form noValidate className="mt-5 space-y-5" onSubmit={handleSubmit(values => { if (canWrite && !disabled) save.mutate(values) })}>
       <fieldset disabled={!canWrite || disabled || save.isPending} className="space-y-5">
         <legend className="sr-only">{label} information</legend>

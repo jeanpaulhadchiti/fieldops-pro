@@ -54,6 +54,15 @@ Small organizations often coordinate their activities across spreadsheets, messa
 
 [Analytics implementation and QA report](docs/day-13-analytics-final-report.md)
 
+### Workspace interface (Day 13.5)
+
+The application provides light, dark, and system themes, a collapsible desktop
+sidebar, keyboard-accessible mobile navigation, and a shared visual system for
+authentication, operations, and organization administration. The overview uses
+real task counts and keeps each currency's spending separate.
+
+[Redesign report and screenshot gallery](docs/day-13.5-ui-ux-redesign-final-report.md)
+
 ## Technology stack
 
 | Layer | Technology |

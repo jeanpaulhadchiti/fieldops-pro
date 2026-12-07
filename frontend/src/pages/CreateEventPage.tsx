@@ -40,16 +40,16 @@ export default function CreateEventPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <Link to="/events" className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-teal-700"><ArrowLeft size={16} aria-hidden="true" />Back to events</Link>
-      <PageHeader eyebrow="Bring your team together" title="Create an event" description={`Add a new event to ${organization.name}. You can start with the essentials.`} />
+      <Link to="/events" className="inline-flex items-center gap-2 text-sm font-medium text-muted hover:text-accent"><ArrowLeft size={16} aria-hidden="true" />Back to events</Link>
+      <PageHeader title="Create an event" description={`Add a new event to ${organization.name}. You can start with the essentials.`} />
       <Card>
         <form noValidate onSubmit={handleSubmit((values) => {
           createMutation.mutate({ payload: toEventCreate(values, organization.id), sessionVersion: getSession().version }, {
             onSuccess: (event) => navigate(`/events/${event.id}`, { replace: true, state: { created: true } }),
           })
         })} className="space-y-6 p-5 sm:p-8">
-          <div className="flex gap-3 rounded-xl border border-teal-100 bg-teal-50/70 p-4 text-sm leading-6 text-teal-900"><Info size={18} className="mt-0.5 shrink-0" aria-hidden="true" /><p>New events begin with a Planned status. Fields marked with an asterisk (*) are required.</p></div>
-          {createMutation.isError && <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-6 text-rose-800">{getErrorMessage(createMutation.error)}</div>}
+          <div className="flex gap-3 rounded-xl border border-accent bg-tint/70 p-4 text-sm leading-6 text-accent"><Info size={18} className="mt-0.5 shrink-0" aria-hidden="true" /><p>New events begin with a Planned status. Fields marked with an asterisk (*) are required.</p></div>
+          {createMutation.isError && <div role="alert" className="rounded-xl border border-danger/30 bg-danger-soft p-4 text-sm leading-6 text-danger">{getErrorMessage(createMutation.error)}</div>}
           <fieldset disabled={createMutation.isPending} className="space-y-6 disabled:opacity-70">
             <legend className="sr-only">Event information</legend>
             <Field htmlFor="event-title" label="Event name *" error={errors.title?.message}>
@@ -61,9 +61,9 @@ export default function CreateEventPage() {
             <Field htmlFor="event-location" label="Location" error={errors.location?.message} hint="Optional · up to 200 characters.">
               <input id="event-location" autoComplete="off" maxLength={200} className={inputClassName} placeholder="Venue, meeting point, or online link" aria-invalid={Boolean(errors.location)} aria-describedby={`event-location-hint${errors.location ? ' event-location-error' : ''}`} {...register('location')} />
             </Field>
-            <div className="border-t border-slate-100 pt-6">
-              <h2 className="font-semibold text-slate-900">Schedule & capacity</h2>
-              <p className="mt-1 text-sm leading-6 text-slate-500">Enter dates in your local time zone ({localTimeZone}). They will be saved with a time zone.</p>
+            <div className="border-t border-line pt-6">
+              <h2 className="font-semibold text-ink">Schedule & capacity</h2>
+              <p className="mt-1 text-sm leading-6 text-muted">Enter dates in your local time zone ({localTimeZone}). They will be saved with a time zone.</p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
               <Field htmlFor="event-start" label="Starts at *" error={errors.start_at?.message}>
@@ -79,7 +79,7 @@ export default function CreateEventPage() {
               </Field>
             </div>
           </fieldset>
-          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-6">
+          <div className="flex flex-wrap items-center justify-end gap-3 border-t border-line pt-6">
             <Link to="/events" className={buttonClassName('secondary')}>Cancel</Link>
             <Button type="submit" busy={createMutation.isPending} disabled={createMutation.isPending}><CalendarPlus size={17} aria-hidden="true" />{createMutation.isPending ? 'Creating event…' : 'Create event'}</Button>
           </div>

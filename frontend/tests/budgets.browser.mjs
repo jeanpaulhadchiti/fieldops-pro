@@ -55,7 +55,7 @@ async function signIn(target, actor, allowed = true) {
   await target.getByLabel('Password', { exact: true }).fill(actor.password)
   await target.getByRole('button', { name: 'Sign in', exact: true }).click()
   if (allowed) await heading('Budget management', target).waitFor()
-  else await target.getByRole('button', { name: 'Sign out', exact: true }).waitFor()
+  else await target.getByRole('button', { name: 'Account options', exact: true }).waitFor()
   await target.waitForLoadState('networkidle')
 }
 async function save(form, button, method, pathPart, expected = 200) {
@@ -72,11 +72,12 @@ async function save(form, button, method, pathPart, expected = 200) {
 
 try {
   let health
-  const deadline = Date.now() + 30_000
+  const deadline = Date.now() + 120_000
   while (Date.now() < deadline) {
     try { health = await request('/health'); break } catch { await new Promise(done => setTimeout(done, 200)) }
     if (server.exitCode !== null) throw new Error('Isolated budget API exited before startup')
   }
+  assert.ok(health, 'Isolated budget API did not become ready within 120 seconds')
   assert.equal(health?.test_database, databaseUrl.pathname.slice(1), 'Verify exact disposable database before writes')
   assert.equal(health?.database_type, 'postgresql')
   const actors = {}
@@ -389,6 +390,7 @@ try {
   })
   await budgetForm.getByRole('button', { name: 'Save budget', exact: true }).click()
   await accountSaved
+  await page.getByRole('button', { name: 'Account options', exact: true }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await page.getByLabel('Email address', { exact: true }).fill(actors.Member.email)
   await page.getByLabel('Password', { exact: true }).fill(actors.Member.password)

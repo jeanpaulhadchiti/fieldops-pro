@@ -113,7 +113,7 @@ try {
   assert.equal(await page.getByLabel('Specify organization type', { exact: true }).inputValue(), '')
   await page.getByLabel('Specify organization type', { exact: true }).fill('  Community   Association  ')
   await page.getByRole('button', { name: 'Create organization', exact: true }).click()
-  await page.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor()
+  await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor()
   const custom = (await request('/organizations', { actor: signedUp })).find(item => item.name === customName)
   assert.ok(custom)
   assert.equal(custom.organization_type_other, 'Community Association')
@@ -129,6 +129,7 @@ try {
   const discovery = await request(`/organizations/discover?q=${encodeURIComponent(namesakeName)}`, { actor: signedUp })
   assert.equal(new Set(discovery.matches.map(item => item.id)).size, discovery.matches.length)
   pass('Distinct namesake UUIDs remain separate visible cards with workspace references and no repeated UUID results')
+  await page.getByRole('button', { name: 'Account options', exact: true }).click()
   await page.getByRole('button', { name: 'Sign out', exact: true }).click()
   await page.goto(`${base}/login`)
   await page.getByLabel('Email address', { exact: true }).fill(owner.email)
@@ -136,9 +137,10 @@ try {
   await page.getByRole('button', { name: 'Sign in', exact: true }).click()
   // Sign-in may restore the protected onboarding URL from the sign-out step.
   // Verify the new identity before navigating to the notification workspace.
+  await page.getByRole('button', { name: 'Account options' }).click()
   await page.getByText(owner.email, { exact: true }).waitFor()
   await page.goto(`${base}/dashboard`)
-  await page.getByRole('heading', { name: 'Dashboard', exact: true }).waitFor()
+  await page.getByRole('heading', { name: 'Overview', exact: true }).waitFor()
   await page.getByLabel('Select organization').selectOption(other.id)
   const bell = page.getByRole('button', { name: /^Notifications/ })
   await bell.filter({ has: page.locator('span', { hasText: '1' }) }).waitFor()

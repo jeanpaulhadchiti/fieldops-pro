@@ -38,15 +38,15 @@ export default function InventoryMovementsPanel({ item, canManage, onClose }: Pr
   }
 
   return <section data-inventory-panel><Card className="overflow-hidden">
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 p-6">
-      <div className="min-w-0"><h2 ref={heading} tabIndex={-1} className="break-words text-lg font-semibold text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-teal-500">Stock &amp; history: {item.name}</h2>
-        <p className="mt-1 text-sm text-slate-600">Current stock: {item.current_quantity} {item.unit}</p></div>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line p-6">
+      <div className="min-w-0"><h2 ref={heading} tabIndex={-1} className="break-words text-lg font-semibold text-ink outline-none focus-visible:ring-2 focus-visible:ring-accent">Stock &amp; history: {item.name}</h2>
+        <p className="mt-1 text-sm text-body">Current stock: {item.current_quantity} {item.unit}</p></div>
       <Button variant="ghost" onClick={onClose} disabled={mutation.isPending}>Close stock &amp; history</Button>
     </div>
     {canWrite && <form className="space-y-5 p-6" noValidate onSubmit={handleSubmit(submit)}>
-      <p className="text-sm text-slate-500">Receive, return and opening add stock. Issue subtracts the positive amount entered. Adjustments accept a signed change and require a reason.</p>
-      {mutation.isSuccess && <p role="status" className="text-sm text-teal-700">Stock movement recorded.</p>}
-      {mutation.isError && <p role="alert" className="text-sm text-rose-700">{getErrorMessage(mutation.error)}</p>}
+      <p className="text-sm text-muted">Receive, return and opening add stock. Issue subtracts the positive amount entered. Adjustments accept a signed change and require a reason.</p>
+      {mutation.isSuccess && <p role="status" className="text-sm text-accent">Stock movement recorded.</p>}
+      {mutation.isError && <p role="alert" className="text-sm text-danger">{getErrorMessage(mutation.error)}</p>}
       <fieldset disabled={mutation.isPending || !history.isSuccess || history.isFetching} className="grid gap-5 sm:grid-cols-2">
         <legend className="sr-only">Record a stock movement</legend>
         <Field htmlFor="movement-type" label="Movement type" error={errors.movement_type?.message}>
@@ -68,18 +68,18 @@ export default function InventoryMovementsPanel({ item, canManage, onClose }: Pr
       <ErrorState error={history.error} onRetry={() => void history.refetch()} /> : history.data.length === 0 ?
       <EmptyState title="No stock movements yet" description="The first stock change will start this item's audit history." /> : <>
         <div className="overflow-x-auto"><table className="w-full text-left text-sm">
-          <caption className="p-4 text-left font-semibold text-slate-700">Movement history for {item.name}</caption>
-          <thead className="border-y border-slate-100 bg-slate-50 text-slate-600"><tr>
+          <caption className="p-4 text-left font-semibold text-body">Movement history for {item.name}</caption>
+          <thead className="border-y border-line bg-subtle text-body"><tr>
             {['Sequence / time', 'Type', 'Before', 'Change', 'After', 'Actor identifier', 'Notes'].map(label => <th key={label} scope="col" className="whitespace-nowrap px-4 py-3">{label}</th>)}
           </tr></thead>
-          <tbody className="divide-y divide-slate-100">{history.data.slice(0, visibleRows).map(movement => <tr key={movement.id}>
+          <tbody className="divide-y divide-line">{history.data.slice(0, visibleRows).map(movement => <tr key={movement.id}>
             <th scope="row" className="whitespace-nowrap px-4 py-3 font-normal">#{movement.sequence_number}<br /><time dateTime={movement.created_at}>{new Date(movement.created_at).toLocaleString()}</time></th>
             <td className="px-4 py-3 capitalize">{movement.movement_type}</td>
             <td className="px-4 py-3 tabular-nums">{movement.quantity_before}</td><td className="px-4 py-3 tabular-nums">{movement.quantity_delta}</td><td className="px-4 py-3 tabular-nums">{movement.quantity_after}</td>
             <td className="max-w-64 break-all px-4 py-3 text-xs">{movement.actor_id ?? 'Unavailable'}</td><td className="min-w-40 whitespace-pre-wrap break-words px-4 py-3">{movement.notes ?? '—'}</td>
           </tr>)}</tbody>
         </table></div>
-        <div className="flex flex-wrap items-center justify-between gap-3 p-4"><p className="text-xs text-slate-500">Showing {Math.min(visibleRows, history.data.length)} of {history.data.length} movements, newest sequence first.</p>
+        <div className="flex flex-wrap items-center justify-between gap-3 p-4"><p className="text-xs text-muted">Showing {Math.min(visibleRows, history.data.length)} of {history.data.length} movements, newest sequence first.</p>
           {visibleRows < history.data.length && <Button variant="secondary" onClick={() => setVisibleRows(rows => rows + 50)}>Show more movements</Button>}</div>
       </>}
   </Card></section>

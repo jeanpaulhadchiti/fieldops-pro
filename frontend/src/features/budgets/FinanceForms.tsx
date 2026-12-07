@@ -13,7 +13,7 @@ import { useFinanceMutation, useFinanceWriteAccess } from './useFinanceMutation'
 import { useFinancePanelFocus } from './useFinancePanelFocus'
 
 function SaveError({ error }: { error: unknown }) {
-  return error ? <p role="alert" className="mt-4 rounded-xl bg-red-50 p-4 text-sm text-red-800">{getErrorMessage(error)} Retry unchanged values to safely repeat the same operation. If the record changed, close this editor and reopen the refreshed record.</p> : null
+  return error ? <p role="alert" className="mt-4 rounded-xl bg-danger-soft p-4 text-sm text-danger">{getErrorMessage(error)} Retry unchanged values to safely repeat the same operation. If the record changed, close this editor and reopen the refreshed record.</p> : null
 }
 const reasonField = z.object({ reason: reasonSchema })
 interface FormProps { organizationId: string; onClose: () => void; onSaved: (message: string) => void }
@@ -35,14 +35,14 @@ export function BudgetForm({ organizationId, budget, events, onClose, onSaved }:
     const body = { organization_id: organizationId, name: values.name, event_id: values.event_id || null, currency: values.currency, planned_amount: values.planned_amount }
     return createBudget({ ...body, operation_id: operation.current(body) })
   }, onSuccess: () => onSaved('Budget saved.') })
-  return <Card className="p-5 sm:p-6"><h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">{budget ? 'Edit budget' : 'Create budget'}</h2>
-    <p className="mt-2 text-sm leading-6 text-slate-500">A budget covers either one event or general organization activity. Its event and currency cannot change after creation.</p>
+  return <Card className="p-4 sm:p-5"><h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">{budget ? 'Edit budget' : 'Create budget'}</h2>
+    <p className="mt-2 text-sm leading-6 text-muted">A budget covers either one event or general organization activity. Its event and currency cannot change after creation.</p>
     <form noValidate onSubmit={handleSubmit(values => save.mutate(values))} className="mt-5 space-y-5">
       <SaveError error={save.error} />
       <fieldset disabled={save.isPending || !canWrite} className="grid min-w-0 gap-5 sm:grid-cols-2"><legend className="sr-only">Budget details</legend>
         <Field label="Budget name" htmlFor="budget-name" error={errors.name?.message}><input id="budget-name" className={inputClassName} maxLength={150} aria-invalid={!!errors.name} aria-describedby={errors.name ? 'budget-name-error' : undefined} {...register('name')} /></Field>
         <Field label="Planned amount" htmlFor="budget-amount" error={errors.planned_amount?.message}><input id="budget-amount" inputMode="decimal" className={inputClassName} aria-invalid={!!errors.planned_amount} aria-describedby={errors.planned_amount ? 'budget-amount-error' : undefined} {...register('planned_amount')} /></Field>
-        {budget ? <><input type="hidden" {...register('event_id')} /><input type="hidden" {...register('currency')} /><p className="text-sm text-slate-600 sm:col-span-2">{budget.currency} · {budget.event_id ? events.find(event => event.id === budget.event_id)?.title ?? `Event ${budget.event_id} (unavailable)` : 'General organization activity'}</p></> : <>
+        {budget ? <><input type="hidden" {...register('event_id')} /><input type="hidden" {...register('currency')} /><p className="text-sm text-body sm:col-span-2">{budget.currency} · {budget.event_id ? events.find(event => event.id === budget.event_id)?.title ?? `Event ${budget.event_id} (unavailable)` : 'General organization activity'}</p></> : <>
           <Field label="Event" htmlFor="budget-event" error={errors.event_id?.message}><select id="budget-event" className={inputClassName} {...register('event_id')}><option value="">General organization activity</option>{events.map(event => <option key={event.id} value={event.id}>{event.title}</option>)}</select></Field>
           <Field label="Currency" htmlFor="budget-currency" error={errors.currency?.message}><select id="budget-currency" className={inputClassName} {...register('currency')}>{currencies.map(currency => <option key={currency}>{currency}</option>)}</select></Field>
         </>}
@@ -74,12 +74,12 @@ export function EntryForm({ organizationId, entry, budgets, selectedBudgetId, on
     const body = { ...fields, organization_id: organizationId, budget_id: values.budget_id, kind: values.kind }
     return createEntry({ ...body, operation_id: operation.current(body) })
   }, onSuccess: () => onSaved('Financial record saved.') })
-  return <Card className="p-5 sm:p-6"><h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">{entry ? 'Edit financial record' : 'Record income or expense'}</h2>
-    <p className="mt-2 text-sm leading-6 text-slate-500">The budget determines the event and currency. Income is tracked separately; it does not increase the planned spending allowance.</p>
+  return <Card className="p-4 sm:p-5"><h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">{entry ? 'Edit financial record' : 'Record income or expense'}</h2>
+    <p className="mt-2 text-sm leading-6 text-muted">The budget determines the event and currency. Income is tracked separately; it does not increase the planned spending allowance.</p>
     <form noValidate onSubmit={handleSubmit(values => save.mutate(values))} className="mt-5 space-y-5">
       <SaveError error={save.error} />
       <fieldset disabled={save.isPending || !canWrite} className="grid min-w-0 gap-5 sm:grid-cols-2"><legend className="sr-only">Financial record details</legend>
-        {entry ? <><input type="hidden" {...register('budget_id')} /><input type="hidden" {...register('kind')} /><p className="text-sm text-slate-600 sm:col-span-2">{selected?.name ?? entry.budget_id} · {entry.kind} · {entry.currency}</p></> : <>
+        {entry ? <><input type="hidden" {...register('budget_id')} /><input type="hidden" {...register('kind')} /><p className="text-sm text-body sm:col-span-2">{selected?.name ?? entry.budget_id} · {entry.kind} · {entry.currency}</p></> : <>
           <Field label="Budget" htmlFor="entry-budget" error={errors.budget_id?.message}><select id="entry-budget" className={inputClassName} aria-invalid={!!errors.budget_id} aria-describedby={errors.budget_id ? 'entry-budget-error' : undefined} {...register('budget_id')}><option value="">Choose a budget</option>{budgets.filter(budget => !budget.archived).map(budget => <option key={budget.id} value={budget.id}>{budget.name} ({budget.currency})</option>)}</select></Field>
           <Field label="Type" htmlFor="entry-kind" error={errors.kind?.message}><select id="entry-kind" className={inputClassName} {...register('kind')}><option value="expense">Expense</option><option value="income">Income</option></select></Field>
         </>}
@@ -106,8 +106,8 @@ export function FinancialStatusForm({ organizationId, change, onClose, onSaved }
     const payload = { ...body, operation_id: operation.current(body) }
     return change.action === 'void' ? voidEntry(record.id, organizationId, payload) : changeBudgetStatus(record.id, organizationId, change.action, payload)
   }, onSuccess: () => onSaved(change.action === 'void' ? 'Financial record voided. Audit history is preserved.' : `Budget ${change.action === 'archive' ? 'archived' : 'restored'}.`) })
-  return <Card className="p-5 sm:p-6"><h2 ref={heading} tabIndex={-1} className="text-xl font-semibold capitalize outline-none">{change.action} {change.action === 'void' ? 'financial record' : 'budget'}</h2>
-    <p className="mt-2 break-words text-sm leading-6 text-slate-600">{change.action === 'void' ? `${change.entry.description} · ${formatMoney(change.entry.amount, change.entry.currency)}. Voiding removes this record from totals and permanently retains its audit trail.` : `${change.budget.name}. ${change.action === 'archive' ? 'Archiving prevents further records and preserves this budget in financial totals.' : 'Restoring allows financial records again.'}`}</p>
+  return <Card className="p-4 sm:p-5"><h2 ref={heading} tabIndex={-1} className="text-xl font-semibold capitalize outline-none">{change.action} {change.action === 'void' ? 'financial record' : 'budget'}</h2>
+    <p className="mt-2 break-words text-sm leading-6 text-body">{change.action === 'void' ? `${change.entry.description} · ${formatMoney(change.entry.amount, change.entry.currency)}. Voiding removes this record from totals and permanently retains its audit trail.` : `${change.budget.name}. ${change.action === 'archive' ? 'Archiving prevents further records and preserves this budget in financial totals.' : 'Restoring allows financial records again.'}`}</p>
     <form noValidate onSubmit={handleSubmit(values => save.mutate(values))} className="mt-5 space-y-5"><SaveError error={save.error} /><Field label="Reason for change" htmlFor="status-reason" error={errors.reason?.message}><textarea id="status-reason" maxLength={500} className={inputClassName} disabled={save.isPending || !canWrite} aria-invalid={!!errors.reason} aria-describedby={errors.reason ? 'status-reason-error' : undefined} {...register('reason')} /></Field>
       <div className="flex flex-wrap justify-end gap-3"><Button variant="ghost" onClick={onClose} disabled={save.isPending}>Cancel</Button><Button type="submit" variant={change.action === 'restore' ? 'primary' : 'danger'} busy={save.isPending} disabled={!canWrite}>Confirm {change.action}</Button></div>
     </form>
